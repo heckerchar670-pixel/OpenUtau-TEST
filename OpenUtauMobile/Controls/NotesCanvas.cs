@@ -217,6 +217,7 @@ public partial class NotesCanvas : Control, ICmdSubscriber
             else
             {
                 RenderNoteBody(note, context, brush); // 主体
+                if (ThemeFxActive) RenderFxNoteGlow(note, context); // OpenUtau 主题：触碰发光
             }
         }
 
@@ -530,6 +531,16 @@ public partial class NotesCanvas : Control, ICmdSubscriber
         // 注册当前分片，异步乐句构建完成后由上游投影通知触发重绘。
         _ = RenderView.Inst.Current(Part);
         bool isPitchPen = ViewModel.EditMode == PianoRollEditMode.PitchPen;
+        // OpenUtau 主题特效：播放时音高线只显示播放头后方的一段并渐隐
+        bool reveal = ThemeFxActive;
+        Point? headPoint = null;
+        if (reveal)
+        {
+            int play = ViewModel.PlayPosTick;
+            leftTick = Math.Max(leftTick, play - RevealTrailTicks);
+            rightTick = Math.Min(rightTick, play);
+            if (rightTick <= leftTick) return;
+        }
         StreamGeometry outlineGeometry = new();
         StreamGeometry primaryGeometry = new();
         bool hasOutline = false;
@@ -558,6 +569,7 @@ public partial class NotesCanvas : Control, ICmdSubscriber
 
                 int firstTick = pitchStart + startIdx * RenderPitchSampleInterval;
                 int lastTick = pitchStart + (endIdx - 1) * RenderPitchSampleInterval;
+                if (reveal) headPoint = SamplePoint(lastTick);
                 int cursor = firstTick;
                 if (pito != null)
                 {
@@ -605,6 +617,20 @@ public partial class NotesCanvas : Control, ICmdSubscriber
                     return ViewModel.TickPitchToPoint(tick, pitch / 100 - 0.5);
                 }
             }
+        }
+
+        if (reveal)
+        {
+            double xFrom = ViewModel.TickToPointX(leftTick);
+            double xTo = ViewModel.TickToPointX(rightTick);
+            foreach (StreamGeometry geometry in new[] { outlineGeometry, primaryGeometry })
+            {
+                if (geometry == outlineGeometry ? !hasOutline : !hasPrimary) continue;
+                context.DrawGeometry(null, CreateRevealPen(FxGlow, 0.35, 6, xFrom, xTo), geometry); // 光晕
+                context.DrawGeometry(null, CreateRevealPen(FxCore, 0.95, 1.8, xFrom, xTo), geometry); // 线芯
+            }
+            if (headPoint is { } head) RenderFxSparks(context, head);
+            return;
         }
 
         if (hasOutline)
