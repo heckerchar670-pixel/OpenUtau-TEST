@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Neo.IronLua;
+using MoonSharp.Interpreter;
 using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.Scripting {
@@ -32,29 +32,34 @@ namespace OpenUtau.Core.Scripting {
         public const long Quarter = 705600000;
 
         public static void Run(string code, string chunkName, ISvHost host) {
-            using (Lua lua = new Lua()) {
-                LuaGlobal env = lua.CreateEnvironment();
-                env["SV"] = new SvApi(host);
-                DocManager.Inst.StartUndoGroup();
-                try {
-                    env.DoChunk(code, chunkName);
-                    env.DoChunk("main()", "main");
-                } finally {
-                    DocManager.Inst.EndUndoGroup();
+            // 允许 MoonSharp 在用到时自动注册 C# 类型（SV API 的各个对象）
+            UserData.RegistrationPolicy = InteropRegistrationPolicy.Automatic;
+            Script script = new Script(CoreModules.Preset_SoftSandbox);
+            script.Globals["SV"] = new SvApi(script, host);
+            DocManager.Inst.StartUndoGroup();
+            try {
+                script.DoString(code, null, chunkName);
+                DynValue main = script.Globals.Get("main");
+                if (main.Type != DataType.Function) {
+                    throw new InvalidOperationException("The script does not define main()");
                 }
+                script.Call(main);
+            } finally {
+                DocManager.Inst.EndUndoGroup();
             }
         }
     }
 
     /// <summary>Lua 中的全局对象 SV。方法名与 SV 官方 API 保持一致（小写开头）。</summary>
     public class SvApi {
+        readonly Script script;
         readonly ISvHost host;
-        public SvApi(ISvHost host) { this.host = host; }
+        public SvApi(Script script, ISvHost host) { this.script = script; this.host = host; }
 
         public long QUARTER => SvScriptRunner.Quarter;
 
         public SvProject getProject() => new SvProject(host);
-        public SvEditor getMainEditor() => new SvEditor(host);
+        public SvEditor getMainEditor() => new SvEditor(script, host);
         /// <summary>设置系统剪贴板文本。当前不改系统剪贴板，直接忽略。</summary>
         public void setHostClipboard(string text) { }
         public SvHostInfo getHostInfo() => new SvHostInfo();
@@ -131,24 +136,26 @@ namespace OpenUtau.Core.Scripting {
     }
 
     public class SvEditor {
+        readonly Script script;
         readonly ISvHost host;
-        public SvEditor(ISvHost host) { this.host = host; }
-        public SvSelection getSelection() => new SvSelection(host);
-        public SvNavigation getNavigation() => new SvNavigation(host);
+        public SvEditor(Script script, ISvHost host) { this.script = script; this.host = host; }
+        public SvSelection getSelection() => new SvSelection(script, host);
+        public SvNavigation getNavigation() => new SvNavigation(script, host);
     }
 
     public class SvSelection {
+        readonly Script script;
         readonly ISvHost host;
-        public SvSelection(ISvHost host) { this.host = host; }
+        public SvSelection(Script script, ISvHost host) { this.script = script; this.host = host; }
 
         /// <summary>返回 Lua 数组（下标从 1 开始），元素为 SvNote。</summary>
-        public LuaTable getSelectedNotes() {
-            LuaTable table = new LuaTable();
+        public Table getSelectedNotes() {
+            Table table = new Table(script);
             UVoicePart? part = host.EditingPart;
             if (part == null) return table;
             int i = 1;
             foreach (UNote note in host.SelectedNotes.ToList()) {
-                table[i++] = new SvNote(part, note);
+                table[i++] = UserData.Create(new SvNote(part, note));
             }
             return table;
         }
@@ -156,17 +163,18 @@ namespace OpenUtau.Core.Scripting {
 
     /// <summary>钢琴卷帘的滚动，通过界面层的 ISvHost 实际移动视图。</summary>
     public class SvNavigation {
+        readonly Script script;
         readonly ISvHost host;
-        public SvNavigation(ISvHost host) { this.host = host; }
+        public SvNavigation(Script script, ISvHost host) { this.script = script; this.host = host; }
 
         // 垂直范围只用来取中心点，上下各取 6 个半音
-        public LuaTable getValueViewRange() { LuaTable t = new LuaTable(); t[1] = host.KeyScroll - 6.0; t[2] = host.KeyScroll + 6.0; return t; }
+        public Table getValueViewRange() { Table t = new Table(script); t[1] = host.KeyScroll - 6.0; t[2] = host.KeyScroll + 6.0; return t; }
         public void setValueCenter(double value) { host.KeyScroll = value; }
 
-        public LuaTable getTimeViewRange() {
+        public Table getTimeViewRange() {
             long blickPerTick = SvScriptRunner.Quarter / DocManager.Inst.Project.resolution;
             long left = (long)Math.Round(host.TimeLeftTick) * blickPerTick;
-            LuaTable t = new LuaTable(); t[1] = left; t[2] = left + SvScriptRunner.Quarter * 4; return t;
+            Table t = new Table(script); t[1] = left; t[2] = left + SvScriptRunner.Quarter * 4; return t;
         }
         public void setTimeLeft(double blick) {
             long blickPerTick = SvScriptRunner.Quarter / DocManager.Inst.Project.resolution;

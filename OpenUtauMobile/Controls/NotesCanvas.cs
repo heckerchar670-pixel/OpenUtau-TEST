@@ -216,6 +216,7 @@ public partial class NotesCanvas : Control, ICmdSubscriber
             }
             else
             {
+                if (ThemeFxEnabled) RenderFxNoteBaseGlow(note, context); // OpenUtau 主题：所有音符的柔光（画在主体之下）
                 RenderNoteBody(note, context, brush); // 主体
                 if (ThemeFxActive) RenderFxNoteGlow(note, context); // OpenUtau 主题：触碰发光
             }
@@ -626,8 +627,8 @@ public partial class NotesCanvas : Control, ICmdSubscriber
             foreach (StreamGeometry geometry in new[] { outlineGeometry, primaryGeometry })
             {
                 if (geometry == outlineGeometry ? !hasOutline : !hasPrimary) continue;
-                context.DrawGeometry(null, CreateRevealPen(FxGlow, 0.35, 6, xFrom, xTo), geometry); // 光晕
-                context.DrawGeometry(null, CreateRevealPen(FxCore, 0.95, 1.8, xFrom, xTo), geometry); // 线芯
+                context.DrawGeometry(null, CreateRevealPen(FxGlow, 0.35, 9, xFrom, xTo), geometry); // 光晕
+                context.DrawGeometry(null, CreateRevealPen(FxCore, 0.95, 3, xFrom, xTo), geometry); // 线芯
             }
             if (headPoint is { } head) RenderFxSparks(context, head);
             return;
