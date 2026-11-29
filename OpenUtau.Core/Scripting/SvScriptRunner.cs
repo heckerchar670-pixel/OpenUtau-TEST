@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MoonSharp.Interpreter;
+using MoonSharp.Interpreter.Interop;
 using OpenUtau.Core.Ustx;
 
 namespace OpenUtau.Core.Scripting {
