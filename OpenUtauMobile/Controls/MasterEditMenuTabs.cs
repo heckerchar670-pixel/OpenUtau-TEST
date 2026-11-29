@@ -37,6 +37,7 @@ public class MasterEditMenuTabs : UserControl
         AddTab(header, body, "More", "More",
             Row("Save Project As", EditorMoreAction.SaveAs),
             Row("Manage Expressions", EditorMoreAction.ExpressionGraphs),
+            Row("Run script (.lua)", EditorMoreAction.RunScript),
             Row("Settings", null));
 
         ShowPage(0);

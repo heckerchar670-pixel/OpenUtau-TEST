@@ -7,6 +7,7 @@
              xmlns:theme="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens"
              xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
              xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+             xmlns:controls="clr-namespace:OpenUtauMobile.Controls"
              mc:Ignorable="d"
              x:Class="OpenUtauMobile.Views.DependencyManagerView"
              x:DataType="vm:DependencyManagerViewModel">
@@ -425,6 +426,11 @@
                             </StackPanel>
                         </Border>
                     </ScrollViewer>
+                </TabItem>
+
+                <!-- Tab 2: 脚本目录（Synthesizer V 脚本，仅展示） -->
+                <TabItem Header="Scripts">
+                    <controls:ScriptCatalogList />
                 </TabItem>
 
             </TabControl>

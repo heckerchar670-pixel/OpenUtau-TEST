@@ -900,6 +900,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 UProject graphProject = DocManager.Inst.Project;
                 Navigator.Navigate(new ExpressionGraphLibraryViewModel(Navigator, graphProject));
                 break;
+            case EditorMoreAction.RunScript:
+                await RunLuaScriptAsync();
+                break;
             case EditorMoreAction.Undo:
                 Undo();
                 break;
@@ -924,6 +927,30 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             case EditorMoreAction.SaveAs:
                 _ = SaveFromInputAsync(true);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// 选择一个 .lua 脚本并在当前钢琴卷帘上运行（Synthesizer V 脚本的子集）。
+    /// </summary>
+    private async Task RunLuaScriptAsync()
+    {
+        string file = await FilePicker.PickSingleFileAsync("Run script (.lua)", ["*.lua"]);
+        if (file == string.Empty) return;
+        Services.Scripts.EditorSvHost host = new(PianoRollViewModel);
+        try
+        {
+            string code = await File.ReadAllTextAsync(file);
+            OpenUtau.Core.Scripting.SvScriptRunner.Run(code, Path.GetFileName(file), host);
+            if (host.Messages.Count > 0)
+            {
+                DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(string.Join("\n", host.Messages)));
+            }
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Lua script failed: {File}", file);
+            ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(exception)));
         }
     }
 

@@ -17,7 +17,8 @@ public enum EditorMoreAction
     Undo,
     Redo,
     ExpressionGraphs,
-    BatchEdit
+    BatchEdit,
+    RunScript // 运行 Lua 脚本（Synthesizer V 脚本）
 }
 
 public class EditorMoreViewModel : PopupViewModelBase
