@@ -438,6 +438,15 @@ namespace OpenUtau.Core.Util {
             /// </summary>
             public int ThemeColorMode = 0;
 
+            /// <summary>OpenUtau 主题的播放特效开关。</summary>
+            public bool ThemeFxEnabled = true;
+            /// <summary>特效亮度，百分比（0 到 200）。</summary>
+            public int ThemeFxGlow = 100;
+            /// <summary>音高线拖尾长度（tick）。</summary>
+            public int ThemeFxTrail = 1920;
+            /// <summary>播放头粒子数量。</summary>
+            public int ThemeFxParticles = 28;
+
             /// <summary>
             /// Custom theme seed in #RRGGBB format.
             /// </summary>

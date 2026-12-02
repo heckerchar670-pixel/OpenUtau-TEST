@@ -199,7 +199,7 @@ public class PianoRollPlayPosCanvas : Control
         Color lineColor = ThemeResources.GetColor("Sem.Color.Primary");
 
         // OpenUtau 主题：播放时是一条细白线，外围有强调色光晕（参考视频的效果）
-        if (LunaiThemes.Current == LunaiThemes.OpenUtau && IsPlaying && !IsWaiting)
+        if (LunaiThemes.Current == LunaiThemes.OpenUtau && OpenUtau.Core.Util.Preferences.Default.ThemeFxEnabled && IsPlaying && !IsWaiting)
         {
             context.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(45, lineColor.R, lineColor.G, lineColor.B)), 10),
                 new Point(x, 0), new Point(x, Bounds.Height));

@@ -751,6 +751,9 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- OpenUtau 主题：播放特效设置 -->
+                                <c:ThemeFxSettingsCard IsVisible="{Binding IsOpenUtauTheme}" />
+
                                 <!-- 立绘显示 -->
                                 <Border Classes="SettingCard">
                                     <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">

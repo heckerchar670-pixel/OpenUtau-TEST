@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using MoonSharp.Interpreter;
 using MoonSharp.Interpreter.Interop;
@@ -52,6 +53,8 @@ namespace OpenUtau.Core.Scripting {
     }
 
     /// <summary>Lua 中的全局对象 SV。方法名与 SV 官方 API 保持一致（小写开头）。</summary>
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvApi {
         readonly Script script;
         readonly ISvHost host;
@@ -71,11 +74,20 @@ namespace OpenUtau.Core.Scripting {
             throw new NotSupportedException("SV:showInputBox");
     }
 
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvHostInfo {
+        // 脚本读取的字段：osType 不是 "Windows" 时部分脚本会走非 Windows 分支
         public string osType => "Android";
+        public string osName => "Android";
         public string hostName => "OpenUtau";
+        public string hostVersion => "1.0";
+        public int hostVersionNumber => 0;
+        public string languageCode => "en-us";
     }
 
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvProject {
         readonly ISvHost host;
         public SvProject(ISvHost host) { this.host = host; }
@@ -83,6 +95,8 @@ namespace OpenUtau.Core.Scripting {
     }
 
     /// <summary>脚本里的小节标记（拍号变化点）。</summary>
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvMeasureMark {
         public int position { get; set; }
         public long positionBlick { get; set; }
@@ -94,6 +108,8 @@ namespace OpenUtau.Core.Scripting {
     /// 时间轴：blick 与 tick 的换算、小节查询，以及脚本临时添加的小节标记。
     /// 临时标记只存在于脚本运行期间，不写入项目。
     /// </summary>
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvTimeAxis {
         readonly Dictionary<int, SvMeasureMark> tempMarks = new Dictionary<int, SvMeasureMark>();
 
@@ -136,6 +152,8 @@ namespace OpenUtau.Core.Scripting {
         }
     }
 
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvEditor {
         readonly Script script;
         readonly ISvHost host;
@@ -144,6 +162,8 @@ namespace OpenUtau.Core.Scripting {
         public SvNavigation getNavigation() => new SvNavigation(script, host);
     }
 
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvSelection {
         readonly Script script;
         readonly ISvHost host;
@@ -163,6 +183,8 @@ namespace OpenUtau.Core.Scripting {
     }
 
     /// <summary>钢琴卷帘的滚动，通过界面层的 ISvHost 实际移动视图。</summary>
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvNavigation {
         readonly Script script;
         readonly ISvHost host;
@@ -183,6 +205,8 @@ namespace OpenUtau.Core.Scripting {
         }
     }
 
+    // 保留所有成员：发布时的裁剪会删掉只被 Lua 反射访问的成员（例如 osName）
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)]
     public class SvNote {
         readonly UVoicePart part;
         readonly UNote note;

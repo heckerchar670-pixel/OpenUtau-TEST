@@ -326,6 +326,18 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public bool IsRestartRequired { get; set; }
 
+    /// <summary>OpenUtau 主题的播放特效设置（仅该主题下显示）。</summary>
+    [Reactive]
+    public bool IsOpenUtauTheme { get; set; }
+    [Reactive]
+    public bool ThemeFxEnabled { get; set; }
+    [Reactive]
+    public double ThemeFxGlow { get; set; }
+    [Reactive]
+    public double ThemeFxTrail { get; set; }
+    [Reactive]
+    public double ThemeFxParticles { get; set; }
+
     /// <summary>应用是否以 OldUI 模式启动（决定是否显示“返回 Dev UI”按钮）。</summary>
     [Reactive]
     public bool IsOldUi { get; set; }
@@ -1509,6 +1521,15 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         SelectedThemeColorMode =
             AvailableThemeColorModes.First(m => m.Value == LunaiThemes.Current);
         IsOldUi = LunaiThemes.Current == LunaiThemes.Master;
+        IsOpenUtauTheme = LunaiThemes.Current == LunaiThemes.OpenUtau;
+        ThemeFxEnabled = Preferences.Default.ThemeFxEnabled;
+        ThemeFxGlow = Preferences.Default.ThemeFxGlow;
+        ThemeFxTrail = Preferences.Default.ThemeFxTrail;
+        ThemeFxParticles = Preferences.Default.ThemeFxParticles;
+        this.WhenAnyValue(x => x.ThemeFxEnabled).Skip(1).Subscribe(v => { Preferences.Default.ThemeFxEnabled = v; Preferences.Save(); }).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.ThemeFxGlow).Skip(1).Subscribe(v => { Preferences.Default.ThemeFxGlow = (int)v; Preferences.Save(); }).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.ThemeFxTrail).Skip(1).Subscribe(v => { Preferences.Default.ThemeFxTrail = (int)v; Preferences.Save(); }).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.ThemeFxParticles).Skip(1).Subscribe(v => { Preferences.Default.ThemeFxParticles = (int)v; Preferences.Save(); }).DisposeWith(_disposables);
         BackToDevCommand = ReactiveCommand.Create(() =>
         {
             Preferences.Default.ThemeColorMode = LunaiThemes.Lunai;

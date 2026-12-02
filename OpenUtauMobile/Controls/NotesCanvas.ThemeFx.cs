@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Media;
 using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Util;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Resources;
 
@@ -13,7 +14,10 @@ namespace OpenUtauMobile.Controls;
 /// </summary>
 public partial class NotesCanvas
 {
-    private const int RevealTrailTicks = 1920;  // 音高线拖尾长度（约 4 拍）
+    // 拖尾长度、亮度、粒子数量来自设置（OpenUtau 主题的“播放特效”卡片）
+    private static int RevealTrailTicks => Math.Clamp(Preferences.Default.ThemeFxTrail, 240, 3840);
+    private static double FxScale => Math.Clamp(Preferences.Default.ThemeFxGlow, 0, 200) / 100.0;
+    private static byte A(double alpha) => (byte)Math.Clamp(alpha * FxScale, 0, 255);
     private const int AfterglowTicks = 240;     // 音符播放结束后的余辉
     // 颜色跟随当前主题的强调色：光晕用强调色，线芯用强调色与白色的混合
     private static Color FxGlow => ThemeResources.GetColor("Sem.Color.Primary");
@@ -26,9 +30,9 @@ public partial class NotesCanvas
         }
     }
 
-    private bool ThemeFxEnabled => LunaiThemes.Current == LunaiThemes.OpenUtau;
+    private bool ThemeFxEnabled => LunaiThemes.Current == LunaiThemes.OpenUtau && Preferences.Default.ThemeFxEnabled;
 
-    private bool ThemeFxActive => LunaiThemes.Current == LunaiThemes.OpenUtau && ViewModel is { IsPlaying: true };
+    private bool ThemeFxActive => ThemeFxEnabled && ViewModel is { IsPlaying: true };
 
     /// <summary>
     /// 水平渐变的画笔：左端透明，右端（播放头）最亮。
@@ -60,7 +64,7 @@ public partial class NotesCanvas
         {
             Blur = 10,
             Spread = 0,
-            Color = Color.FromArgb(110, FxGlow.R, FxGlow.G, FxGlow.B),
+            Color = Color.FromArgb(A(110), FxGlow.R, FxGlow.G, FxGlow.B),
         });
         context.DrawRectangle(Brushes.Transparent, null, rounded, glow);
     }
@@ -92,7 +96,7 @@ public partial class NotesCanvas
         {
             Blur = 24,
             Spread = 2,
-            Color = Color.FromArgb((byte)(190 * intensity), FxGlow.R, FxGlow.G, FxGlow.B),
+            Color = Color.FromArgb(A(190 * intensity), FxGlow.R, FxGlow.G, FxGlow.B),
         });
         Pen border = new(new SolidColorBrush(Color.FromArgb((byte)(255 * intensity), 255, 255, 255)), 2);
         context.DrawRectangle(new SolidColorBrush(Color.FromArgb((byte)(215 * intensity), FxCore.R, FxCore.G, FxCore.B)), border, rounded, glow);
@@ -105,7 +109,8 @@ public partial class NotesCanvas
     {
         if (ViewModel == null) return;
         int tick = ViewModel.PlayPosTick;
-        for (int i = 0; i < 28; i++)
+        int count = Math.Clamp(Preferences.Default.ThemeFxParticles, 0, 80);
+        for (int i = 0; i < count; i++)
         {
             uint h = (uint)(tick / 8 * 2654435761u + i * 40503u);
             h ^= h >> 15; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; h ^= h >> 16;
@@ -115,11 +120,11 @@ public partial class NotesCanvas
             double x = head.X - age * 70 + jitterX;
             double y = head.Y + jitterY * (20 + age * 70) + age * 18;
             double radius = 0.8 + (1 - age) * 2.6 + ((h >> 2) & 3) * 0.3;
-            byte alpha = (byte)(230 * (1 - age));
+            byte alpha = A(230 * (1 - age));
             context.DrawEllipse(new SolidColorBrush(Color.FromArgb(alpha, FxCore.R, FxCore.G, FxCore.B)), null, new Point(x, y), radius, radius);
         }
         // 接触点的柔光与亮点
-        context.DrawEllipse(new SolidColorBrush(Color.FromArgb(70, FxGlow.R, FxGlow.G, FxGlow.B)), null, head, 11, 11);
+        context.DrawEllipse(new SolidColorBrush(Color.FromArgb(A(70), FxGlow.R, FxGlow.G, FxGlow.B)), null, head, 11, 11);
         context.DrawEllipse(new SolidColorBrush(Color.FromArgb(240, 255, 255, 255)), null, head, 2.6, 2.6);
     }
 }
