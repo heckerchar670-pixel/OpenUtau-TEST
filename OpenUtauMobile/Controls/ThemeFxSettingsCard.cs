@@ -17,7 +17,7 @@ public class ThemeFxSettingsCard : UserControl
         body.Children.Add(Title("Playback effects", "Glow, pitch trail and sparks while the song plays"));
 
         ToggleSwitch toggle = new() { OffContent = "", OnContent = "" };
-        toggle.Bind(ToggleSwitch.IsCheckedProperty, new Binding("ThemeFxEnabled", BindingMode.TwoWay));
+        toggle.Bind(ToggleSwitch.IsCheckedProperty, new Binding("ThemeFxEnabled") { Mode = BindingMode.TwoWay });
         body.Children.Add(toggle);
 
         body.Children.Add(SliderRow("Brightness", "ThemeFxGlow", 0, 200, 5, "{0}%"));
@@ -44,7 +44,7 @@ public class ThemeFxSettingsCard : UserControl
         header.Bind(TextBlock.TextProperty, new Binding(property) { StringFormat = label + ": " + format });
         Slider slider = new() { Minimum = min, Maximum = max, TickFrequency = step, IsSnapToTickEnabled = true };
         slider.Classes.Add("SettingSlider");
-        slider.Bind(Slider.ValueProperty, new Binding(property, BindingMode.TwoWay));
+        slider.Bind(Slider.ValueProperty, new Binding(property) { Mode = BindingMode.TwoWay });
         return new StackPanel { Spacing = 2, Children = { header, slider } };
     }
 }
